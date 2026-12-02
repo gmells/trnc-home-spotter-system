@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 
 export default function Contact({ property }) {
   const [landlord, setLandlord] = useState(null);
@@ -14,8 +13,7 @@ export default function Contact({ property }) {
       try {
         const res = await fetch(`/api/user/${property.userRef}`);
         const data = await res.json();
-        console.log(data[0]);
-        setLandlord(data[0]);
+        if (data.success !== false) setLandlord(data);
       } catch (error) {
         console.log(error);
       }
@@ -41,13 +39,13 @@ export default function Contact({ property }) {
             onChange={onChange}
           ></textarea>
 
-          <Link
-            to={`mailto:${landlord.email}?subject=Regarding ${property.name}&body=${message}`}
+          <a
+            href={`mailto:${landlord.email}?subject=${encodeURIComponent(`Regarding ${property.name}`)}&body=${encodeURIComponent(message)}`}
             className="bg-green-700 text-white text-center p-3 uppercase hover:opacity-90 rounded-lg"
           >
             {" "}
             Send message
-          </Link>
+          </a>
         </div>
       )}
     </>

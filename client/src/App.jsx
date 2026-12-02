@@ -12,6 +12,7 @@ import Property from "./pages/Property";
 import Search from "./pages/Search";
 
 import ViewChat from "./pages/ViewChat";
+import Chats from "./pages/Chats";
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
 
           <Route path="/property/:propertyId" element={<Property />} />
           <Route element={<Privacy />}>
+            <Route path="/chats" element={<Chats />} />
             <Route path="/viewchat/:chatId" element={<ViewChat />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/create-property" element={<CreateProperty />} />

@@ -13,27 +13,26 @@ export const updateUser = async (req, res, next) => {
       errorHandler(401, "Update access granted to User's own account Only")
     );
   try {
+    const update = {};
+    for (const key of ["username", "email", "avatar"]) {
+      if (req.body[key]) update[key] = req.body[key];
+    }
     if (req.body.password) {
-      req.body.password = bcryptjs.hashSync(req.body.password, 10);
+      update.password = bcryptjs.hashSync(String(req.body.password), 10);
     }
 
     const updatedUser = await User.findByIdAndUpdate(
       req.params.id,
-      {
-        $set: {
-          username: req.body.username,
-          email: req.body.email,
-          password: req.body.password,
-          avatar: req.body.avatar,
-        },
-      },
+      { $set: update },
       { new: true }
     );
+    if (!updatedUser) return next(errorHandler(404, "User not found!"));
 
-    const { password, ...rest } = updatedUser._doc;
+    const { password: _password, ...rest } = updatedUser._doc;
 
     res.status(200).json(rest);
   } catch (error) {
+    if (error.code === 11000) return next(errorHandler(409, "That username or email is already taken"));
     next(error);
   }
 };
@@ -67,10 +66,10 @@ export const getUserProperties = async (req, res, next) => {
   }
 };
 
+/** A user's public card: never the password hash. Email is shown so a tenant can contact the landlord. */
 export const getUser = async (req, res, next) => {
-  console.log("helooo");
   try {
-    const user = await User.find({ _id: req.params.id });
+    const user = await User.findById(req.params.id).select("username email avatar");
 
     if (!user) return next(errorHandler(404, "User not found!"));
 

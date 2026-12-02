@@ -1,55 +1,45 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const TARGET = "TRNCHS";
+
+/** The "TRNCHS" wordmark: letters scramble into place, then repeat every few seconds. */
 const Logo = () => {
-  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const targetText = "TRNCHS";
-  const [animationInterval, setAnimationInterval] = useState(null);
-  const [animationTimeout, setAnimationTimeout] = useState(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(TARGET);
 
   useEffect(() => {
-    startAnimation();
+    // Respect the system "reduce motion" setting: show the plain wordmark.
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Cleanup function to clear intervals and timeouts
+    let interval = null;
+    let timeout = null;
+
+    const run = () => {
+      let iteration = 0;
+      interval = setInterval(() => {
+        setText(
+          Array.from({ length: TARGET.length }, (_, index) =>
+            index < iteration ? TARGET[index] : LETTERS[Math.floor(Math.random() * LETTERS.length)]
+          ).join("")
+        );
+        if (iteration >= TARGET.length) {
+          clearInterval(interval);
+          timeout = setTimeout(run, 3000);
+        }
+        iteration += 1;
+      }, 100);
+    };
+    run();
+
+    // The timers live in this closure, so unmounting (e.g. closing the mobile menu) stops them.
     return () => {
-      if (animationInterval) clearInterval(animationInterval);
-      if (animationTimeout) clearTimeout(animationTimeout);
+      clearInterval(interval);
+      clearTimeout(timeout);
     };
   }, []);
 
-  const startAnimation = () => {
-    let iteration = 0;
-
-    // Clear existing interval and timeout
-    if (animationInterval) clearInterval(animationInterval);
-    if (animationTimeout) clearTimeout(animationTimeout);
-
-    const interval = setInterval(() => {
-      const newText = Array.from({ length: targetText.length }, (_, index) => {
-        if (index < iteration) {
-          return targetText[index];
-        }
-        return letters[Math.floor(Math.random() * letters.length)];
-      }).join("");
-
-      setText(newText);
-
-      if (iteration >= targetText.length) {
-        clearInterval(interval);
-        const timeout = setTimeout(() => {
-          startAnimation();
-        }, 3000);
-        setAnimationTimeout(timeout);
-      }
-
-      iteration += 1;
-    }, 100);
-
-    setAnimationInterval(interval);
-  };
-
   return (
-    <p className="items-center cursor-pointer text-2xl font-bold tracking-wide">
+    <p className="items-center cursor-pointer text-2xl font-bold tracking-wide" aria-label="TRNCHS">
       {text}
     </p>
   );

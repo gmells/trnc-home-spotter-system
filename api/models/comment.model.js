@@ -31,10 +31,10 @@ const commentSchema = new mongoose.Schema(
         "https://images.rawpixel.com/image_png_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIzLTAxL3JtNjA5LXNvbGlkaWNvbi13LTAwMi1wLnBuZw.png",
     },
 
+    // Not unique: one user can comment more than once. A database created before this change
+    // still has a unique index username_1 on comments; drop it once (see README).
     username: {
       type: String,
-      unique: true,
-      default: null,
       required: true,
     },
 

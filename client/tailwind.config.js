@@ -8,9 +8,6 @@ export default {
       },
     },
   },
-  plugins: [
-    require("@tailwindcss/line-clamp"),
-    // ...
-  ],
+  // line-clamp is built into Tailwind 3.3+, so the old plugin is gone.
+  plugins: [],
 };
-//#172554

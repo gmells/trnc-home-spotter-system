@@ -59,12 +59,7 @@ export default function Property() {
     try {
       const response = await axios.post("/api/chat/start", {
         propertyId: params.propertyId,
-        userId: property.userRef,
-        currentUserId: currentUser._id,
       });
-      console.log(params.propertyId);
-      console.log(property.userRef);
-      console.log(currentUser._id);
       navigate(`/viewchat/${response.data._id}`);
     } catch (error) {
       console.error("Error starting chat:", error);
@@ -189,14 +184,16 @@ export default function Property() {
                 View Comments
               </button>
             )}
-            <button onClick={() => startChat()}>Start Chat</button>
+            {currentUser && property.userRef !== currentUser._id && (
+              <button
+                onClick={startChat}
+                className="bg-green-700 uppercase rounded-lg p-3 hover:opacity-80"
+              >
+                Chat with landlord
+              </button>
+            )}
             {comment && (
-              <Comments
-                propertyId={property._id}
-                currentUserId={currentUser._id}
-                name={currentUser.username}
-                avatar={currentUser.avatar}
-              />
+              <Comments propertyId={property._id} />
             )}
           </div>
         </div>

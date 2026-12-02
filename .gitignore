@@ -50,3 +50,5 @@ Thumbs.db
 
 # user defined
 .env
+.env.*
+!.env.example

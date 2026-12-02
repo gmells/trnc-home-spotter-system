@@ -47,8 +47,8 @@ export default function CreateProperty() {
     };
 
     fetchProperty();
-  }, []);
-  const handleImageSubmit = (e) => {
+  }, [params.propertyId]);
+  const handleImageSubmit = () => {
     if (files.length > 0 && files.length + formData.imageUrls.length < 7) {
       setUploading(true);
       setImageUploadError(false);
@@ -67,7 +67,7 @@ export default function CreateProperty() {
           setImageUploadError(false);
           setUploading(false);
         })
-        .catch((err) => {
+        .catch(() => {
           setImageUploadError(
             "Image upload failed: image should not exceed 2mb"
           );
