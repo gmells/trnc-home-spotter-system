@@ -14,19 +14,20 @@ export default function OAuth() {
 
       const response = await signInWithPopup(auth, provider);
 
-      const res = await fetch("api/auth/google", {
+      const res = await fetch("/api/auth/google", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          name: response.user.displayName,
-          email: response.user.email,
-          photo: response.user.photoURL,
-        }),
+        // The server verifies this token with Google and takes the email from it.
+        body: JSON.stringify({ idToken: await response.user.getIdToken() }),
       });
 
       const data = await res.json();
+      if (data.success === false) {
+        console.log("could not log in with google", data.message);
+        return;
+      }
       dispatch(signInSuccess(data));
       navigate("/");
     } catch (error) {

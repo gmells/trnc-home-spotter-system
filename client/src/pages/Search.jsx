@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import PropertyCard from "../components/PropertyCard";
 
 export default function Search() {
@@ -7,13 +7,14 @@ export default function Search() {
   const [viewMore, setViewMore] = useState(false);
   const [properties, setProperties] = useState([]);
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchbarData, setSearchbarData] = useState({
     searchTerm: "",
     type: "all",
     parking: false,
     furnished: false,
     offer: false,
-    sort: "created_at",
+    sort: "createdAt",
     order: "descending",
   });
 
@@ -42,7 +43,7 @@ export default function Search() {
         parking: parkingFromUrl === "true" ? true : false,
         furnished: furnishedFromUrl === "true" ? true : false,
         offer: offerFromUrl === "true" ? true : false,
-        sort: sortFromUrl || "created_at",
+        sort: sortFromUrl || "createdAt",
         order: orderFromUrl || "descending",
       });
     }
@@ -90,7 +91,7 @@ export default function Search() {
     }
 
     if (e.target.id === "sort_order") {
-      const sort = e.target.value.split("_")[0] || "created_at";
+      const sort = e.target.value.split("_")[0] || "createdAt";
       const order = e.target.value.split("_")[1] || "descending";
 
       setSearchbarData({ ...searchbarData, sort, order });
@@ -215,7 +216,7 @@ export default function Search() {
               <label className="font-semibold">Sort: </label>
               <select
                 onChange={handleChange}
-                defaultValue={"created_at_descending"}
+                defaultValue={"createdAt_descending"}
                 className="text-black rounded-lg p-3"
                 id="sort_order"
               >

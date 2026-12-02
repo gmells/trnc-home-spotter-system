@@ -111,7 +111,7 @@ export default function Home() {
                 {offerProperties &&
                   offerProperties.length > 0 &&
                   offerProperties.map((property) => (
-                    <SwiperSlide>
+                    <SwiperSlide key={property._id}>
                       <div
                         style={{
                           background: `url(${property.imageUrls[0]}) center no-repeat`,

@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import {
   getDownloadURL,
   getStorage,
@@ -24,7 +24,6 @@ import { Link } from "react-router-dom";
 export default function Profile() {
   const imgRef = useRef(null);
   const { currentUser, loading, error } = useSelector((state) => state.user);
-  const [file, setFile] = useState(undefined);
   const [fileRate, setFileRate] = useState(0);
   const [fileUploadError, setFileUploadError] = useState(false);
   const [formData, setFormData] = useState({});
@@ -38,12 +37,6 @@ export default function Profile() {
   //       allow write: if
   //       request.resource.size < 2 * 1024 * 1024 &&
   //       rEquest.resource.contentType.matches("images/.*")
-
-  useEffect(() => {
-    if (file) {
-      handleFileUpload(file);
-    }
-  }, [file]);
 
   const handleFileUpload = (file) => {
     const storage = getStorage(app);
@@ -59,12 +52,12 @@ export default function Profile() {
         setFileRate(Math.round(progress));
       },
 
-      (error) => {
+      () => {
         setFileUploadError(true);
       },
       () => {
         getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) =>
-          setFormData({ ...formData, avatar: downloadURL })
+          setFormData((prev) => ({ ...prev, avatar: downloadURL }))
         );
       }
     );
@@ -130,7 +123,7 @@ export default function Profile() {
 
       dispatch(signOutUserSuccess(data));
     } catch (error) {
-      dispatch(signOutUserFailure(data.message));
+      dispatch(signOutUserFailure(error.message));
     }
   };
 
@@ -174,7 +167,10 @@ export default function Profile() {
       <h1 className="text-3xl text-center font-semibold my-6">Profile</h1>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <input
-          onChange={(e) => setFile(e.target.files[0])}
+          onChange={(e) => {
+            const picked = e.target.files[0];
+            if (picked) handleFileUpload(picked);
+          }}
           type="file"
           ref={imgRef}
           hidden
@@ -233,6 +229,12 @@ export default function Profile() {
           to={"/create-property"}
         >
           add Property
+        </Link>
+        <Link
+          className="text-white text-center bg-green-700 p-3 rounded-lg uppercase hover:opacity-85"
+          to={"/chats"}
+        >
+          My chats
         </Link>
       </form>
       <div className="flex mt-5 justify-between text-[18px]">

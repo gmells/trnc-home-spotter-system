@@ -14,3 +14,19 @@ export const verifyToken = (req, res, next) => {
     next();
   });
 };
+
+const SESSION_DAYS = 7;
+
+/** Signs the user in: a JWT in an httpOnly cookie that expires with it. */
+export const setSession = (res, userId) => {
+  const token = jwt.sign({ id: String(userId) }, process.env.JWT_SECRET, {
+    expiresIn: `${SESSION_DAYS}d`,
+  });
+  return res.cookie("access_token", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
+  });
+};
+
